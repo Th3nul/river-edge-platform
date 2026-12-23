@@ -1,0 +1,60 @@
+# JavaScript
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+.turbo/
+.pnpm-store/
+
+# Java
+target/
+*.class
+*.jar
+*.war
+!**/.mvn/wrapper/maven-wrapper.jar
+
+# Mobile
+.expo/
+*.ipa
+*.apk
+*.aab
+*.jks
+*.keystore
+*.mobileprovision
+*.p12
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+credentials.json
+service-account*.json
+
+# IDE and operating system
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.iml
+
+# Logs and temporary files
+*.log
+*.tmp
+tmp/
+temp/
+
+# Local backups
+*.dump
+*.backup
+/backups/
