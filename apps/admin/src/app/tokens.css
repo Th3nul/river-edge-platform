@@ -1,0 +1,38 @@
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+}
+
+@theme {
+  --color-primary: #163d35;
+  --color-primary-hover: #24564b;
+  --color-active: #32685a;
+  --color-background: #f6f7f8;
+  --color-surface: #ffffff;
+  --color-foreground: #18201e;
+  --color-secondary: #596762;
+  --color-border: #e3e8e6;
+  --color-soft: #eaf2ef;
+  --color-success: #176344;
+  --color-warning: #864707;
+  --color-error: #a22b34;
+  --color-info: #24558a;
+  --color-disabled: #596762;
+  --color-disabled-surface: #edf0ef;
+  --color-focus: #157263;
+  --color-sidebar-muted: #b5ccc5;
+  --color-sidebar-line: #386057;
+  --color-sidebar-focus: #c1f2d9;
+  --spacing-gutter: clamp(1.25rem, 3.6vw, 4rem);
+  --spacing-panel: 16.25rem;
+  --spacing-rail: 4.75rem;
+  --spacing-header: 4.5rem;
+  --spacing-target: 2.75rem;
+  --container-workspace: 86rem;
+  --radius-control: 0.5rem;
+  --radius-panel: 0.875rem;
+  --shadow-panel: 0 1px 3px rgb(22 61 53 / 4%);
+  --duration-feedback: 150ms;
+  --duration-panel: 220ms;
+  --ease-panel: cubic-bezier(0.2, 0, 0, 1);
+}
