@@ -45,3 +45,20 @@ The server reads SITE_ENV and ALLOW_INDEXING at build time. Only a production bu
 a validated public origin, SITE_ENV=production and ALLOW_INDEXING=true opens indexing.
 The sitemap explicitly includes only the homepage in that case. Review each future public
 route before adding it. See the [startup and activation guide](../../apps/web/README.md).
+
+## Homepage navigation and preview photography
+
+The server derives navigation from the active property content. Desktop uses the
+primary destinations. Mobile and footer links also expose amenities when present
+and the stay section. The home brand links to the start. Components in
+`apps/web/src/components/home` compose this homepage. Only serializable link
+data passes into the mobile menu. The gallery and the room selector own their
+local interaction state. Sample photos and times are for development only.
+Verified content currently omits gallery entries, exact directions and contact
+actions until confirmed. Files under `public` can still be requested directly.
+Exclude preview assets from deployment and verify the hero before launch.
+
+For review, scroll each photo into view and wait for decoding. Never change
+image loading attributes during hydration. Verify mobile menu dismissal,
+gallery keyboard navigation and focus return, room switching, anchor targets,
+reduced motion, and production omission of sample content.

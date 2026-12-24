@@ -1,17 +1,22 @@
-import { Section } from "@/components/ui/section";
-import { SectionHeading } from "@/components/ui/section-heading";
+import {
+  StayFooter,
+  StayInformation,
+} from "@/components/home/stay-information";
+import { Hero } from "@/components/home/hero";
+import { RoomIntroduction } from "@/components/home/room-introduction";
 import { site } from "@/config/site";
 
 export const metadata = site.homeMetadata;
 
 export default function Home() {
   return (
-    <main className="flex-1">
-      <Section aria-labelledby="brand">
-        <SectionHeading as="h1" id="brand">
-          {site.name}
-        </SectionHeading>
-      </Section>
-    </main>
+    <>
+      <main id="top" className="re-home flex-1">
+        <Hero />
+        <RoomIntroduction />
+        <StayInformation />
+      </main>
+      <StayFooter />
+    </>
   );
 }

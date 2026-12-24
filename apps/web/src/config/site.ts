@@ -1,3 +1,4 @@
+import { propertyContent } from "./property-content";
 import type { Metadata } from "next";
 import { publicEnv } from "./public-env";
 
@@ -22,9 +23,28 @@ const indexable =
   process.env.SITE_ENV === "production" &&
   process.env.ALLOW_INDEXING === "true";
 
+const navigation: SiteConfig["navigation"] = [
+  { label: "Home", href: "/" },
+  { label: "The bungalow", href: "/#about" },
+  { label: "Rooms", href: "/#rooms" },
+  ...(propertyContent.amenities.length
+    ? [{ label: "Amenities", href: "/#amenities" } as const]
+    : []),
+  ...(propertyContent.gallery.length
+    ? [{ label: "Gallery", href: "/#gallery" } as const]
+    : []),
+  { label: "Location", href: "/#location" },
+  { label: "Plan your stay", href: "/#stay" },
+];
+
+export function telephoneTarget(value?: string) {
+  const number = value?.trim().replace(/[\s()-]/g, "");
+  return number && /^\+?[0-9]{7,15}$/.test(number) ? number : undefined;
+}
+
 export const site: SiteConfig = {
   name,
-  navigation: [{ label: "Home", href: "/" }],
+  navigation,
   contact: {},
   social: {},
   bookingUrl: publicEnv.bookingUrl,
