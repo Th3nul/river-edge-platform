@@ -1,0 +1,12 @@
+# Local Expo and native build state
+.expo/
+dist/
+android/
+ios/
+expo-env.d.ts
+*.tsbuildinfo
+*.p8
+*.cer
+*.entitlements
+.env*
+!.env.example

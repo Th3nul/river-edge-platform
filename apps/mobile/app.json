@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "River Edge",
+    "slug": "river-edge-admin",
+    "version": "0.1.0",
+    "scheme": "river-edge-admin",
+    "platforms": [
+      "android",
+      "ios"
+    ],
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router",
+      ["expo-secure-store", { "configureAndroidBackup": true, "faceIDPermission": false }]
+    ]
+  }
+}
