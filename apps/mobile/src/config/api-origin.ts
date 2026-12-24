@@ -17,7 +17,7 @@ export function parseApiOrigin(raw: string | undefined, development: boolean): s
   const local = developmentHosts.has(url.hostname);
   const allowed = url.protocol === "https:" || (development && local && url.protocol === "http:");
   const host = url.hostname.replace(/\.$/, "");
-  const loopback = host === "localhost" || host.endsWith(".localhost") ||
+  const loopback = ["localhost", "0.0.0.0", "[::]"].includes(host) || host.endsWith(".localhost") ||
     /^127\.\d+\.\d+\.\d+$/.test(host) || /^\[::ffff:7f[0-9a-f]{2}:/.test(host);
   if (!allowed || (!development && (local || loopback)) || url.href !== url.origin + "/") {
     throw new Error(message);

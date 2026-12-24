@@ -42,7 +42,7 @@ Doctor uses a pinned CLI via pnpm dlx. Diagnostics require registry and Expo con
 
 ## Environment and local networking
 
-Leave the API setting empty. For later integration copy `.env.example` to the ignored `.env.local`, set only `EXPO_PUBLIC_API_ORIGIN` and fully reload the app. These values are [embedded into the client](https://docs.expo.dev/guides/environment-variables/). Never store credentials in them. The setting accepts only an origin without user information, paths, query or fragment. The app does not call it yet.
+Leave the API setting empty. For later integration copy `.env.example` to the ignored `.env.local`, set only `EXPO_PUBLIC_API_ORIGIN` and fully reload the app. These values are [embedded into the client](https://docs.expo.dev/guides/environment-variables/). Never store credentials in them. The setting accepts only an origin without user information, paths, query or fragment. Only explicit calls to `checkMobileStatus` in `src/lib/status.ts` use the origin. An unset origin returns null. Screens and the offline queue never call it. See [local verification](../../docs/architecture/local-environment.md).
 
 | Target | Future API configuration |
 | --- | --- |

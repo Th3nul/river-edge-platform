@@ -8,7 +8,8 @@ function publicUrl(key: string, value: string | undefined) {
   if (!input) return undefined;
 
   const url = URL.parse(input);
-  if (!url || url.protocol !== "https:" || url.username || url.password) {
+  if (!url || url.protocol !== "https:" || url.username || url.password ||
+      (key === "NEXT_PUBLIC_SITE_URL" && !/^https:\/\/[^\s\\/@?#]+\/?$/i.test(input))) {
     throw new Error(`${key} must be an HTTPS URL without credentials`);
   }
   return url.href;

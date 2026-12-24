@@ -1,8 +1,8 @@
-import type { ApiFailure } from "@river-edge/types";
+import type { ApiFailure, ApiStatus } from "@river-edge/types";
 
 export type Result<T> =
   | { ok: true; status: number; data: T | undefined }
-  | { ok: false; error: ApiFailure };
+  | { ok: false; error: ApiFailure & { requestId?: string } };
 
 type Json = string | number | boolean | null | readonly Json[] | { readonly [key: string]: Json };
 
@@ -20,10 +20,10 @@ export type RequestOptions<T> = {
   query?: Readonly<Record<string, string>>;
   signal?: AbortSignal;
   timeoutMs?: number;
-  decode: (value: unknown) => T;
+  decode: (value: unknown, metadata: { status: number; requestId?: string }) => T;
 } & ({ method?: "GET"; body?: never } | { method: "POST" | "PUT" | "DELETE" | "PATCH"; body?: Json });
 
-function fail(error: ApiFailure): Result<never> {
+function fail(error: ApiFailure & { requestId?: string }): Result<never> {
   return { ok: false, error };
 }
 
@@ -44,14 +44,18 @@ function apiRoot(origin: string, version: string) {
   return url.origin + "/api/" + version + "/";
 }
 
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
 async function read<T>(response: Response, decode: RequestOptions<T>["decode"]): Promise<Result<T>> {
   const { status } = response;
+  const id = response.headers.get("x-request-id");
+  const metadata = id && uuid.test(id) ? { status, requestId: id } : { status };
   if (response.redirected || (status >= 300 && status < 400)) return fail({ kind: "redirect", status });
   if (status === 204 || status === 205) return { ok: true, status, data: undefined };
   const success = status >= 200 && status < 300;
-  if (!success && status !== 400 && status !== 422) return fail({ kind: "http", status });
+  if (!success && status !== 400 && status !== 422) return fail({ kind: "http", ...metadata });
 
-  const invalid = fail({ kind: success ? "invalid-response" : "http", status });
+  const invalid = fail({ kind: success ? "invalid-response" : "http", ...metadata });
   const mime = response.headers.get("content-type")?.split(";")[0].trim();
   if (!mime || !/^application\/(?:[\w.-]+\+)?json$/i.test(mime)) return invalid;
   let value: unknown;
@@ -62,9 +66,9 @@ async function read<T>(response: Response, decode: RequestOptions<T>["decode"]):
     // Count only. Server messages, field values and exception details stay private.
     const errors = value && typeof value === "object" && "errors" in value ? value.errors : undefined;
     return Array.isArray(errors) && errors.length
-      ? fail({ kind: "validation", status, issueCount: errors.length }) : invalid;
+      ? fail({ ...metadata, kind: "validation", status, issueCount: errors.length }) : invalid;
   }
-  try { return { ok: true, status, data: decode(value) }; }
+  try { return { ok: true, status, data: decode(value, metadata) }; }
   catch { return invalid; }
 }
 
@@ -132,4 +136,33 @@ export function createClient({ origin, version, fetch: transport, timeoutMs = 15
     }
   }
   return { request };
+}
+
+function utcInstant(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/.test(value)) return false;
+  const seconds = value.slice(0, 19);
+  const date = new Date(seconds + "Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().startsWith(seconds + ".");
+}
+
+/** Explicit diagnostic only. Never attach credentials or retry. */
+export async function checkStatus({ origin, fetch, timeoutMs, signal }:
+  Pick<ClientOptions, "origin" | "fetch" | "timeoutMs"> & { signal?: AbortSignal }) {
+  const client = createClient({ origin, version: "v1", fetch, timeoutMs });
+  const result = await client.request<ApiStatus>({
+    path: "status", signal,
+    decode(value, { status, requestId }) {
+      if (status !== 200 || !requestId || !value || typeof value !== "object" ||
+          !("service" in value) || value.service !== "river-edge-api" ||
+          !("apiVersion" in value) || value.apiVersion !== "v1" ||
+          !("requestId" in value) || value.requestId !== requestId ||
+          !("timestamp" in value) || !utcInstant(value.timestamp)) {
+        throw new Error("Invalid status response");
+      }
+      return { service: value.service, apiVersion: value.apiVersion, timestamp: value.timestamp, requestId };
+    },
+  });
+  if (!result.ok) return result;
+  if (!result.data) return { ok: false, error: { kind: "invalid-response", status: result.status } } as const;
+  return { ok: true, data: result.data, status: 200 } as const;
 }

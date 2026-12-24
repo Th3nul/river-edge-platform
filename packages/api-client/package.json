@@ -8,7 +8,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test *.test.mjs"
+    "test": "node --test *.test.mjs",
+    "check:local": "node check-local.mjs"
   },
   "devDependencies": {
     "@river-edge/config": "workspace:*",

@@ -12,6 +12,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@river-edge/api-client": "workspace:*",
     "@river-edge/design-tokens": "workspace:*",
     "geist": "^1.10.0",
     "lucide-react": "^1.95.0",

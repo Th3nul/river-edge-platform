@@ -4,8 +4,8 @@ The root pnpm workspace owns `apps/*` and `packages/*`. Keep one lockfile and us
 
 | Package | Responsibility | Consumers |
 | --- | --- | --- |
-| @river-edge/types | Type-only decimal text and normalized client failures | Mobile formatter and API client |
-| @river-edge/api-client | Injected JSON transport and per-request cancellation | Isolated tests until backend routes are agreed |
+| @river-edge/types | Decimal text, ApiStatus and normalized client failures | Mobile formatter and API client |
+| @river-edge/api-client | Injected JSON transport and per-request cancellation | Admin server, mobile and [local diagnostic](api-foundation.md) |
 | @river-edge/design-tokens | Typed palette and generated CSS custom properties | All three apps |
 | @river-edge/config | Strict compiler presets and tools for checking packages | All applications and TypeScript libraries |
 
@@ -21,7 +21,7 @@ import { palette } from "@river-edge/design-tokens";
 
 DecimalString names an exact string representation and excludes numbers. It does not validate syntax or scale. Mobile validates LKR display input and preserves digits. Spring Boot owns arithmetic, rounding, authorization and domain validation. ApiFailure describes local outcomes. No backend DTO, paging, currency catalog, calendar or connectivity contract is finalized here.
 
-Construct a client with an application-approved origin, a version such as v1 and an injected Fetch implementation. The provisional prefix is `/api/{version}/`. No business route is defined. An illustrative call inside a future adapter would be:
+Construct a client with an application-approved origin, a version such as v1 and an injected Fetch implementation. The API prefix is `/api/{version}/`. No business route is defined. An illustrative call inside a future adapter would be:
 
 ```ts
 const api = createClient({ origin: approvedOrigin, version: "v1", fetch: transport });

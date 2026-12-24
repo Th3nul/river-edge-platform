@@ -39,6 +39,8 @@ __pycache__/
 *.pem
 *.key
 credentials.json
+river_edge_app.xml
+river_edge_migrator.xml
 service-account*.json
 
 # IDE and operating system

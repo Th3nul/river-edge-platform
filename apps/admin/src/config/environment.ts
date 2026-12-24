@@ -9,9 +9,14 @@ function readApiOrigin(): string | undefined {
   const value = process.env.ADMIN_API_ORIGIN?.trim();
   if (!value) return local ? "http://127.0.0.1:8082" : undefined;
 
-  const url = URL.parse(value);
+  const url = /^https?:\/\/[^\s\\/@?#]+\/?$/i.test(value) ? URL.parse(value) : null;
+  const host = url?.hostname.replace(/\.$/, "") ?? "";
+  const localOnly = ["localhost", "0.0.0.0", "[::]", "[::1]", "10.0.2.2"].includes(host) ||
+    host.endsWith(".localhost") || /^127\.\d+\.\d+\.\d+$/.test(host) ||
+    /^\[::ffff:7f[0-9a-f]{2}:/.test(host);
   if (
     !url ||
+    (!local && localOnly) ||
     url.href !== url.origin + "/" ||
     (url.protocol !== "https:" &&
       !(local && url.protocol === "http:" &&

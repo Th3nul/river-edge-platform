@@ -15,6 +15,7 @@ for (const [key, value] of [
   ["NEXT_PUBLIC_SITE_URL", "http://example.org"],
   ["NEXT_PUBLIC_SITE_URL", "https://example.org/path"],
   ["NEXT_PUBLIC_SITE_URL", "https://127.0.0.1"],
+  ["NEXT_PUBLIC_SITE_URL", "https://example.org/.."],
   ["NEXT_PUBLIC_BOOKING_URL", "https://booking.com.example.org"],
   ["NEXT_PUBLIC_BOOKING_URL", "https://user@booking.com"],
 ]) {

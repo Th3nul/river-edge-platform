@@ -28,7 +28,7 @@ Paths are relative to `apps/admin/src`. Use the `@/` alias across directories, k
 - `app/(workspace)/` owns the operations layout and the current root page. Future workspace pages share its navigation and main landmark. Put future sign-in and MFA screens under `app/(auth)/` outside this layout. Group names do not appear in URLs or enforce permissions.
 - `components/layout/` holds navigation and layout elements. Keep reusable accessible controls in `components/ui/` and domain components under `features/<feature>/`. Use Server Components by default. Limit client boundaries to interactive controls with minimal serializable props.
 - `config/admin.ts` contains display identity and the live Dashboard destination. `config/navigation.ts` defines planned sections without URLs. Keep server configuration in `config/environment.ts`.
-- `lib/api/` will contain server-only Spring REST clients. Keep utilities in `lib/`, shared input and response validation in `lib/validation/` and cross-feature contracts in `types/`. Colocate single-feature types and validation with their owner.
+- `lib/status.ts` provides an opt-in server-only [Spring diagnostic](api-foundation.md). Keep future REST clients server-only. Keep utilities in `lib/`, shared input and response validation in `lib/validation/` and cross-feature contracts in `types/`. Colocate single-feature types and validation with their owner.
 
 ## Environment and API
 
