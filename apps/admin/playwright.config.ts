@@ -6,11 +6,12 @@ export default defineConfig({
   testDir: "./e2e",
   workers: 2,
   reporter: "list",
-  use: { baseURL },
+  use: { baseURL, screenshot: "only-on-failure", trace: "retain-on-failure" },
   webServer: {
     command: "pnpm run start",
     url: baseURL,
     reuseExistingServer: false,
+    timeout: 120_000,
   },
   projects: [
     {

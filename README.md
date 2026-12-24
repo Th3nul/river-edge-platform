@@ -32,3 +32,7 @@ Under active development.
 ## Access
 
 Private repository. Authorized contributors only.
+
+## Quality and local setup
+
+Start with the [engineering guide](docs/architecture/engineering-quality.md) for installation, database provisioning, verification and CI. See the [local runbook](docs/architecture/local-environment.md) for service startup and shutdown. Run `pnpm run check` before review.

@@ -6,5 +6,22 @@
   "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": ">=24 <25"
+  },
+  "scripts": {
+    "lint": "node scripts/quality.mjs lint",
+    "typecheck": "node scripts/quality.mjs typecheck",
+    "test": "node scripts/quality.mjs test",
+    "build": "node scripts/quality.mjs build",
+    "check": "node scripts/quality.mjs check",
+    "check:shared": "node scripts/quality.mjs check:shared",
+    "check:web": "node scripts/quality.mjs check:web",
+    "check:admin": "node scripts/quality.mjs check:admin",
+    "check:mobile": "node scripts/quality.mjs check:mobile",
+    "check:backend": "node scripts/quality.mjs check:backend",
+    "check:security": "node scripts/quality.mjs check:security",
+    "check:browser": "node scripts/quality.mjs check:browser",
+    "check:bundles": "node scripts/quality.mjs check:bundles",
+    "check:full": "node scripts/quality.mjs check:full",
+    "check:public": "node scripts/quality.mjs check:public"
   }
 }

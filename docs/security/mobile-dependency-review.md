@@ -46,3 +46,7 @@ pnpm peers check reports ESLint 10.17.0 against eslint-plugin-import 2.32.0 in m
 On 24 December 2026 both audits again exited 1 with the same identifiers, installed versions and counts above. Current upstream dependency ranges still exclude every listed patched major. No compatible security upgrade was identified, even before the workspace release-age filter. No dependency changes were made in this review. Frozen installation passed supply-chain checks. Expo Doctor passed all 20 checks and native autolinking reported no issues. These compatibility checks do not resolve the audit findings.
 
 Before distribution, recheck the supported parent ranges, remediate or formally assess all residual risk, and repeat the two audits, regression suites and native acceptance checks. The two high domutils findings remain open.
+
+## Phase 1.5 registry review
+
+The new full and production audits match the advisory table and scopes above (13 and 11 respectively). Both high findings remain in domutils. react-native-svg 15.16.2 still requires css-select ^5.1.0, which selects domutils ^3.0.1 and css-what ^6.1.0. The available minimatch 10 and glob 13 releases still precede the patched majors. No compatible fix identified. ESLint 10.17.0 remains outside import 2.32.0, react 7.37.5 and jsx-a11y 6.10.2 peer support. Recheck on each PR. CI reports these as failures and grants no exemptions.
