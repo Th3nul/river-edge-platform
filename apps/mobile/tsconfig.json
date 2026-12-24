@@ -1,9 +1,10 @@
 {
-  "extends": "expo/tsconfig.base",
+  "extends": [
+    "expo/tsconfig.base",
+    "@river-edge/config/base.json"
+  ],
   "compilerOptions": {
-    "strict": true,
-    "allowImportingTsExtensions": true,
-    "noEmit": true
+    "allowImportingTsExtensions": true
   },
   "include": [
     "src/**/*.ts",

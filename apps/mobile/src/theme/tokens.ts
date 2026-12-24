@@ -1,8 +1,10 @@
+import { palette } from "@river-edge/design-tokens";
+
 export const colors = {
-  primary: "#163D35", pressed: "#24564B", active: "#32685A",
-  soft: "#EAF2EF", background: "#F6F7F8", surface: "#FFFFFF",
-  foreground: "#18201E", secondary: "#596762", border: "#E3E8E6",
-  onPrimary: "#FFFFFF", disabled: "#596762", disabledSurface: "#E3E8E6",
+  primary: palette.forest, pressed: palette.pine, active: palette.river,
+  soft: palette.mist, background: palette.canvas, surface: palette.white,
+  foreground: palette.ink, secondary: palette.slate, border: palette.line,
+  onPrimary: palette.white, disabled: palette.slate, disabledSurface: palette.line,
   focus: "#006861", success: "#146442", warning: "#854B08",
   error: "#AA2828", info: "#245D89", overlay: "rgba(12,32,28,0.46)",
 } as const;

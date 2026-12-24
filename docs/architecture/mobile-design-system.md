@@ -1,6 +1,6 @@
 # Mobile design system
 
-The admin and mobile apps share the River Edge palette and bungalow drawing. Mobile owns its logical units, font aliases, safe areas and interaction rules. If a shared token package becomes useful, extract plain values and map them to native styles and web CSS independently.
+The admin and mobile apps share the River Edge palette and bungalow drawing. Mobile owns its logical units, font aliases, safe areas and interaction rules. Map the [shared palette](shared-packages.md) to native styles in `src/theme/tokens.ts`.
 
 ## Visual language
 

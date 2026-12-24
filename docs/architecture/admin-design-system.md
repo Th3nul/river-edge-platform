@@ -1,6 +1,6 @@
 # Administrative design system
 
-The shell supports daily operations on a shared visual foundation with the public website. Admin uses denser spacing, neutral surfaces and Geist throughout. Keep the implementation local to `apps/admin/src` until shared tokens can be extracted without coupling deployments.
+The shell supports daily operations on a shared visual foundation with the public website. Admin uses denser spacing, neutral surfaces and Geist throughout. Use the [shared palette](shared-packages.md) and keep semantic mappings and components in `apps/admin/src`.
 
 ## Theme and layout
 

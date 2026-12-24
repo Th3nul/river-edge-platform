@@ -18,7 +18,7 @@ pnpm --filter admin run test
 pnpm --filter admin run build
 ```
 
-Vitest runs once. Testing Library and jsdom exercise synchronous controls, status messaging and planned navigation. Node tests isolate environment settings and reset imported configuration between cases. The public URL validation cases import the existing web configuration directly for testing only. The admin production bundle does not import web code.
+Vitest runs once. Testing Library and jsdom exercise synchronous controls, status messaging and planned navigation. Node tests isolate environment settings and reset imported configuration between cases. Run `pnpm --filter web run test` for the public URL validation cases. Admin tests and production code stay independent of web source.
 
 ## Production browser tests
 

@@ -1,0 +1,6 @@
+{
+  "extends": "@river-edge/config/library.json",
+  "include": [
+    "*.ts"
+  ]
+}

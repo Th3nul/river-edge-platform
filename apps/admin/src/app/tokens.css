@@ -1,23 +1,25 @@
+@import "@river-edge/design-tokens/palette.css";
+
 @theme inline {
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
 }
 
 @theme {
-  --color-primary: #163d35;
-  --color-primary-hover: #24564b;
-  --color-active: #32685a;
-  --color-background: #f6f7f8;
-  --color-surface: #ffffff;
-  --color-foreground: #18201e;
-  --color-secondary: #596762;
-  --color-border: #e3e8e6;
-  --color-soft: #eaf2ef;
+  --color-primary: var(--re-forest);
+  --color-primary-hover: var(--re-pine);
+  --color-active: var(--re-river);
+  --color-background: var(--re-canvas);
+  --color-surface: var(--re-white);
+  --color-foreground: var(--re-ink);
+  --color-secondary: var(--re-slate);
+  --color-border: var(--re-line);
+  --color-soft: var(--re-mist);
   --color-success: #176344;
   --color-warning: #864707;
   --color-error: #a22b34;
   --color-info: #24558a;
-  --color-disabled: #596762;
+  --color-disabled: var(--re-slate);
   --color-disabled-surface: #edf0ef;
   --color-focus: #157263;
   --color-sidebar-muted: #b5ccc5;

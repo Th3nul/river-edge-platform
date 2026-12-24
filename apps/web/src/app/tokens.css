@@ -1,12 +1,14 @@
+@import "@river-edge/design-tokens/palette.css";
+
 :root {
-  --forest: #163d35;
-  --river: #32685a;
+  --forest: var(--re-forest);
+  --river: var(--re-river);
   --sage: #a7b9a5;
   --ivory: #faf8f3;
   --sandstone: #e8dfd0;
   --gold: #b08b55;
   --charcoal: #202824;
-  --white: #ffffff;
+  --white: var(--re-white);
 
   --background: var(--ivory);
   --foreground: var(--charcoal);

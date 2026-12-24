@@ -36,4 +36,4 @@ Keep keyboard outlines visible and preserve 44px minimum control heights for but
 
 ## Sharing tokens
 
-Keep primitive values, semantic aliases and Tailwind bindings separate. When a second app needs the scale, move shared values into `packages/design-tokens` and keep web-specific font loading, responsive CSS and Tailwind bindings in the web app. Verify contrast and rendering in each consumer.
+Keep primitive values, semantic aliases and Tailwind bindings separate. Import the [shared palette](shared-packages.md) for forest, river and white. Keep web-specific font loading, responsive CSS and Tailwind bindings in the web app. Verify contrast and rendering in each consumer.

@@ -7,12 +7,9 @@ beforeEach(() => {
   vi.resetModules();
   vi.stubEnv("NODE_ENV", "production");
   vi.stubEnv("ADMIN_API_ORIGIN", "");
-  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
-  vi.stubEnv("NEXT_PUBLIC_BOOKING_URL", "");
 });
 
 const admin = () => import("@/config/environment");
-const publicConfig = () => import("../../web/src/config/public-env");
 
 it("uses the loopback fallback only in development", async () => {
   vi.stubEnv("NODE_ENV", "development");
@@ -41,16 +38,4 @@ it("rejects non-loopback HTTP even in development", async () => {
   vi.stubEnv("NODE_ENV", "development");
   vi.stubEnv("ADMIN_API_ORIGIN", "http://example.org");
   await expect(admin()).rejects.toThrow("ADMIN_API_ORIGIN");
-});
-
-it.each([
-  ["NEXT_PUBLIC_SITE_URL", "https://localhost"],
-  ["NEXT_PUBLIC_SITE_URL", "http://example.org"],
-  ["NEXT_PUBLIC_SITE_URL", "https://example.org/path"],
-  ["NEXT_PUBLIC_SITE_URL", "https://127.0.0.1"],
-  ["NEXT_PUBLIC_BOOKING_URL", "https://booking.com.example.org"],
-  ["NEXT_PUBLIC_BOOKING_URL", "https://user@booking.com"],
-])("rejects invalid public settings for %s (%s)", async (key, value) => {
-  vi.stubEnv(key, value);
-  await expect(publicConfig()).rejects.toThrow(key);
 });

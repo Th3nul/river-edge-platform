@@ -15,6 +15,7 @@
     "test": "node --test tests/*.test.mjs && jest --runInBand"
   },
   "dependencies": {
+    "@river-edge/design-tokens": "workspace:*",
     "@expo-google-fonts/geist": "^0.4.2",
     "@expo-google-fonts/geist-mono": "0.4.3",
     "expo": "58.1.5",
@@ -37,6 +38,8 @@
     "react-native-worklets": "0.13.3"
   },
   "devDependencies": {
+    "@river-edge/config": "workspace:*",
+    "@river-edge/types": "workspace:*",
     "@eslint/compat": "^2.1.1",
     "@react-native/babel-preset": "0.88.2",
     "@react-native/jest-preset": "0.88.2",

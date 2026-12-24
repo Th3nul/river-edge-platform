@@ -49,10 +49,15 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     const wide = matchMedia("(min-width: 48rem)");
     const resize = () => {
-      if (wide.matches) drawer.current?.close();
+      if (drawer.current?.open && wide.matches) drawer.current.close();
     };
+    // Rapid viewport changes can coalesce the media query events.
     wide.addEventListener("change", resize);
-    return () => wide.removeEventListener("change", resize);
+    window.addEventListener("resize", resize);
+    return () => {
+      wide.removeEventListener("change", resize);
+      window.removeEventListener("resize", resize);
+    };
   }, []);
 
   function setCompact(value: boolean) {

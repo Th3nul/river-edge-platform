@@ -1,0 +1,19 @@
+{
+  "name": "@river-edge/config",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./base.json": "./base.json",
+    "./library.json": "./library.json",
+    "./next.json": "./next.json"
+  },
+  "scripts": {
+    "lint": "cd .. && eslint --config config/eslint.config.mjs .",
+    "test": "node --test config.test.mjs"
+  },
+  "devDependencies": {
+    "eslint": "10.17.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.77.0"
+  }
+}

@@ -108,6 +108,7 @@ test("desktop preference survives reload and tablet adjustments", async ({ page 
   await expect(sidebar).toHaveCSS("width", "260px");
   await page.setViewportSize({ width: 375, height: 812 });
   await page.getByRole("button", { name: "Open navigation" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
   await page.setViewportSize({ width: 1024, height: 768 });
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });

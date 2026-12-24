@@ -12,6 +12,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@river-edge/design-tokens": "workspace:*",
     "geist": "^1.10.0",
     "lucide-react": "^1.95.0",
     "next": "16.5.3",
@@ -19,6 +20,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@river-edge/config": "workspace:*",
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
