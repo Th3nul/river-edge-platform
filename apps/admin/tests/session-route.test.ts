@@ -27,7 +27,7 @@ beforeEach(() => {
     Response.json(url.endsWith("/me") ? { authorized: true } : { eligible: true }));
   fake.password.mockResolvedValue({ data: { session: { access_token: "fixture-primary" } } });
   fake.list.mockResolvedValue({ data: { all: [] } });
-  fake.enroll.mockResolvedValue({ data: { id: "factor", totp: { qr_code: "data:image/svg+xml,fixture" } } });
+  fake.enroll.mockResolvedValue({ data: { id: "factor", totp: { qr_code: "data:image/svg+xml;utf-8,<svg><rect /></svg>\n" } } });
   fake.challenge.mockResolvedValue({ data: { access_token: "fixture-elevated", expires_in: 600 } });
 });
 

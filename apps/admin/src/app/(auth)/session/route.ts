@@ -1,3 +1,4 @@
+import { enrollmentImage } from "@/features/access/enrollment-image";
 import { NextRequest, NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { allowedPost, parseAction } from "@/features/access/policy";
@@ -79,7 +80,7 @@ export async function POST(request: NextRequest) {
         factorType: "totp", issuer: "River Edge Bungalow",
       });
       if (error || !data?.totp?.qr_code?.startsWith("data:image/svg+xml")) throw new Error("Setup unavailable");
-      return issue({ ...pending, phase: "challenge", factor: data.id }, data.totp.qr_code);
+      return issue({ ...pending, phase: "challenge", factor: data.id }, enrollmentImage(data.totp.qr_code));
     }
     if (input.action !== "verify" || pending.phase !== "challenge" || !pending.factor) {
       await end(client);

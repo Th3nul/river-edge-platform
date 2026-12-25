@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { randomBytes } from "node:crypto";
 import { setTimeout } from "node:timers";
 import { cookies } from "next/headers";
@@ -93,6 +94,7 @@ export function save(session: Session) {
 }
 
 export const requireAccess = cache(async function requireAccess() {
+  await io();
   const id = (await cookies()).get(cookieName)?.value ?? "";
   const session = lookup(id);
   if (session?.phase === "active") {
