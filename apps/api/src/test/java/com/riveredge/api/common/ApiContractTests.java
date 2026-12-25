@@ -33,13 +33,25 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(ApiContractTests.Fixture.class)
+@Import({ApiContractTests.Fixture.class, ApiContractTests.FixtureSecurity.class})
 class ApiContractTests {
     private static final String STATUS = "/api/v1/status";
     private static final String FIXTURE = "/api/v1/test-only";
 
     @Autowired MockMvc mvc;
     @Autowired RequestCorrelation filter;
+
+    @org.springframework.boot.test.context.TestConfiguration(proxyBeanMethods = false)
+    static class FixtureSecurity {
+        @org.springframework.context.annotation.Bean
+        @org.springframework.core.annotation.Order(0)
+        org.springframework.security.web.SecurityFilterChain onlyMvcFixture(
+                org.springframework.security.config.annotation.web.builders.HttpSecurity http) throws Exception {
+            return http.securityMatcher(FIXTURE)
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(routes -> routes.anyRequest().permitAll()).build();
+        }
+    }
 
     @RestController
     static class Fixture {
