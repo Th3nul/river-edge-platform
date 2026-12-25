@@ -7,12 +7,17 @@ export default defineConfig({
   workers: 2,
   reporter: "list",
   use: { baseURL, screenshot: "only-on-failure", trace: "retain-on-failure" },
-  webServer: {
+  webServer: [{
     command: "pnpm run start",
     url: baseURL,
     reuseExistingServer: false,
     timeout: 120_000,
-  },
+  }, {
+    command: "pnpm exec next build e2e/shell && pnpm exec next start e2e/shell --hostname 127.0.0.1 --port 3102",
+    url: "http://127.0.0.1:3102",
+    reuseExistingServer: false,
+    timeout: 240_000,
+  }],
   projects: [
     {
       name: "chromium",

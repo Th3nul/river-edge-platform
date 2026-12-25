@@ -40,6 +40,24 @@ class ApiSecurity {
                 .requestMatchers(HttpMethod.GET, "/api/v1/status", "/actuator/health",
                     "/actuator/health/liveness", "/actuator/health/readiness").permitAll()
                 .requestMatchers(HttpMethod.HEAD, "/api/v1/status").permitAll()
+                // This path has no operational data. It never grants workspace access.
+                .requestMatchers(HttpMethod.GET, EnrollmentEligibility.PATH).access((auth, context) -> {
+                    if (!(auth.get() instanceof JwtAuthenticationToken token) || !token.isAuthenticated()) {
+                        return new AuthorizationDecision(false);
+                    }
+                    var jwt = token.getToken();
+                    var level = jwt.getClaims().get("aal");
+                    if (!"aal1".equals(level) && !"aal2".equals(level)) {
+                        return new AuthorizationDecision(false);
+                    }
+                    try {
+                        return new AuthorizationDecision(registry.active(jwt.getIssuer().toString(),
+                            UUID.fromString(jwt.getSubject())));
+                    } catch (DataAccessException failure) {
+                        LOG.error("Enrollment eligibility unavailable");
+                        return new AuthorizationDecision(false);
+                    }
+                })
                 .requestMatchers(HttpMethod.GET, AdministratorController.PATH).access((auth, context) -> {
                     if (!(auth.get() instanceof JwtAuthenticationToken token)
                             || !token.isAuthenticated() || !IdentityTokens.verifiedTotp(token.getToken())) {

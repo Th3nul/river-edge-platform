@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
+test.use({ baseURL: "http://127.0.0.1:3102" });
+
 const sizes = [
   [375, 812], [390, 844], [768, 1024], [1024, 768],
   [1440, 900], [1920, 1080], [1024, 420],
@@ -19,7 +21,7 @@ test.beforeEach(async ({ page }) => {
     }
   });
   page.on("response", response => {
-    if (response.status() >= 400) problems.push("HTTP " + response.status());
+    if (response.status() >= 400) problems.push("HTTP " + response.status() + " " + new URL(response.url()).pathname);
   });
   page.on("crash", () => problems.push("Page crashed"));
   errors.set(page, problems);

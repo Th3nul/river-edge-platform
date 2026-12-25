@@ -1,19 +1,16 @@
-import { Card } from "@/components/ui/surfaces";
-import { EmptyState, PageHeader } from "@/components/ui/states";
-import { admin } from "@/config/admin";
-import { RiverScene } from "./river-scene";
+import { Suspense } from "react";
+import { requireAccess } from "@/features/access/server";
+import { SignOut } from "@/features/access/access-form";
+import DashboardView from "./dashboard-view";
+
+async function Dashboard() {
+  await requireAccess();
+  return <>
+    <div className="flex justify-end"><SignOut /></div>
+    <DashboardView />
+  </>;
+}
 
 export default function WorkspacePage() {
-  return (
-    <>
-      <PageHeader title={admin.dashboard.label} />
-      <Card>
-        <EmptyState
-          artwork={<RiverScene />}
-          title="No activity to show yet"
-          description="Reservations and daily operations will appear here once the workspace is connected."
-        />
-      </Card>
-    </>
-  );
+  return <Suspense fallback={null}><Dashboard /></Suspense>;
 }

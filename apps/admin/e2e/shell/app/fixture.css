@@ -1,0 +1,7 @@
+/* Isolated dashboard browser fixture.
+   Include the production administrative styles and source utilities. */
+
+@import "../../../src/app/globals.css";
+
+@source "../../../src";
+@source "./";

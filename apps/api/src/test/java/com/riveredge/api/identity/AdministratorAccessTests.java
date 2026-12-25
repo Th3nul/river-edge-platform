@@ -155,4 +155,25 @@ class AdministratorAccessTests {
             .andExpect(status().isForbidden());
         verifyNoInteractions(registry);
     }
+
+    @Test void eligibilityCannotUnlockWorkspace() throws Exception {
+        String bearer = signed("aal1");
+        String path = EnrollmentEligibility.PATH;
+        mvc.perform(get(path)).andExpect(status().isUnauthorized());
+        when(registry.active(ISSUER, SUBJECT)).thenReturn(false, true, false);
+        mvc.perform(get(path).header("Authorization", bearer)).andExpect(status().isForbidden());
+        mvc.perform(get(path).header("Authorization", bearer)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.eligible").value(true))
+            .andExpect(jsonPath("$", aMapWithSize(1)))
+            .andExpect(header().string("Cache-Control", containsString("no-store")));
+        denied(bearer, 403);
+        mvc.perform(get(path).header("Authorization", bearer)).andExpect(status().isForbidden());
+        verify(registry, times(3)).active(ISSUER, SUBJECT);
+    }
+
+    @Test void eligibilityFailsClosed() throws Exception {
+        when(registry.active(ISSUER, SUBJECT)).thenThrow(new DataAccessResourceFailureException("private"));
+        mvc.perform(get(EnrollmentEligibility.PATH).header("Authorization", signed("aal1")))
+            .andExpect(status().isForbidden()).andExpect(content().string(not(containsString("private"))));
+    }
 }

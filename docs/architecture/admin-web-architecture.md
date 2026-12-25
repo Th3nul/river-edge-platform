@@ -1,6 +1,6 @@
 # Administrative website architecture
 
-The private `admin` workspace in `apps/admin` builds and starts independently of the public site. Both apps use the root pnpm workspace and lockfile. Deploy admin as a separate process and origin. Keep this unauthenticated foundation isolated from public access. It renders no operational data and makes no backend calls.
+The private `admin` workspace in `apps/admin` builds and starts independently of the public site. Both apps use the root pnpm workspace and lockfile. Deploy admin as a separate process and origin. Keep this development environment isolated. See the development authentication section below.
 
 ## Development
 
@@ -66,7 +66,7 @@ The existing ESLint peer warning remains. Cross-browser results follow in Phase 
 
 ## Planned authentication contract
 
-These boundaries describe future work. No session or authentication code is active today.
+These are the target controls. The development flow implements only the subset documented below.
 
 1. Keep sign-in, TOTP enrollment and challenge routes in `app/(auth)`. Do not mount the workspace shell or fetch operational data there. Use Supabase Auth for identity and factor verification. Only provisioned administrators may proceed.
 2. A server-side session layer will handle cookie lifecycle, refresh, revocation and sign-out. Keep session credentials out of local storage, logs and serialized page props. Use secure, HTTP-only cookies for server-owned sessions, enforce appropriate same-site and request-origin checks, and avoid shared caching.
@@ -97,3 +97,45 @@ The workspace audit reported no known vulnerabilities at verification time. The 
 ESLint 10 peer mismatch remains for eslint-plugin-import 2.32.0, eslint-plugin-jsx-a11y
 6.10.2 and eslint-plugin-react 7.37.5. Recheck their published peer ranges before updates.
 No lint rules or dependency checks were disabled.
+
+## Development authentication
+
+The admin app starts at /sign-in. Live mode requires Next development on
+127.0.0.1 port 3101, the project-specific RIVER_DEV_PUBLISHABLE_KEY in
+the process environment, and Spring on 127.0.0.1 port 8082 with the same
+project issuer. Configure the development project for ES256 and TOTP with
+signups disabled. Never use production identities or privileged keys.
+Production builds deliberately deny login. Keep all services local.
+
+POST /session checks the exact local origin, JSON and an action header.
+Supabase credentials remain in a server-only SDK client. A five-minute
+pending opaque handle permits factor setup or challenge. A QR is delivered
+only to the requesting browser, never inserted as inline markup. Do not
+record enrollment screens. Use a dedicated browser profile on this trusted
+machine. Loopback HTTP cookies are not isolated by port. Avoid running
+untrusted services on the same host or capturing browser traces during sign-in.
+
+GET /api/v1/admin/eligibility accepts a validated active AAL1 or AAL2
+administrator and returns one boolean only. It authorizes no operations.
+The API checks /api/v1/admin/me after verification and on protected reads.
+Add independent checks in each future page, handler and action. Do not cache
+private data. The empty workspace remains disconnected from operations.
+
+Local sessions are process-local and may be lost on restart or hot reload.
+Five attempts per pending challenge and eight sign-ins per minute per
+process are provisional development limits. Active handles expire within
+15 minutes or at access-token expiry. Sign-out drops the local handle and
+attempts local-scope provider logout. Session expiry requires signing in
+again. An outstanding JWT may still work until expiration. There is no
+automatic renewal, distributed rate limit, durable revocation, lifecycle audit,
+approved recovery flow, or provisioning tool yet. Require secure host-only
+cookies over HTTPS, persistent session controls and complete security review
+before enabling a deployed environment. Review abandoned factors with the
+identity administrator. No automatic deletion of existing factors.
+
+The production browser suite checks anonymous redirects, forged cookies,
+cross-origin rejection and responsive sign-in accessibility. The pre-existing
+navigation suite runs against an independent display-only Next fixture on
+port 3102. That fixture is not an authenticated dashboard test. Run the real
+end-to-end enrollment and login separately with a disposable approved identity.
+No test results are implied by this document.
