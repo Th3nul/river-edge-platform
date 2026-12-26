@@ -1,10 +1,21 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
-import { AccessForm } from "@/features/access/access-form";
+import { AccessForm, SessionNotice } from "@/features/access/access-form";
 import { allowedPost, devOrigin, parseAction } from "@/features/access/policy";
 
 afterEach(() => { vi.unstubAllGlobals(); });
+
+it("announces the absolute session deadline without extending it", async () => {
+  const request = vi.fn().mockResolvedValue({ ok: true, json: async () => ({
+    state: "active", remaining: 50_000, absolute: 50_000,
+  }) });
+  vi.stubGlobal("fetch", request);
+  const view = render(<SessionNotice />);
+  expect(await screen.findByText(/save your work/i)).toHaveAttribute("role", "status");
+  expect(JSON.parse(request.mock.calls[0][1].body)).toEqual({ action: "check" });
+  view.unmount();
+});
 
 it("rejects missing, foreign and cross-port origins", () => {
   const headers = new Headers({ host: "127.0.0.1:3101", "content-type": "application/json", "x-river-action": "1" });

@@ -11,7 +11,7 @@ export function parseAction(value: unknown) {
   if (!value || typeof value !== "object") return null;
   const data = value as Record<string, unknown>;
   const { action, email, password, code } = data;
-  if (action === "logout" || action === "enroll") return { action } as const;
+  if (action === "logout" || action === "enroll" || action === "check" || action === "activity") return { action } as const;
   if (action === "verify" && typeof code === "string" && /^[0-9]{6}$/.test(code)) {
     return { action, code } as const;
   }

@@ -2,7 +2,8 @@ import { enrollmentImage } from "@/features/access/enrollment-image";
 import { NextRequest, NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { allowedPost, parseAction } from "@/features/access/policy";
-import { allowLogin, configured, cookieName, newClient, permitted, save, take } from "@/features/access/server";
+import { allowLogin, authorize, configured, cookieName, end, newClient, permitted,
+  save, take, tokenDeadline, withinLimit } from "@/features/access/server";
 
 type State = "setup" | "challenge" | "active" | "denied" | "expired" | "invalid" | "retry" | "offline" | "busy" | "out";
 function reply(state: State, status = 200, qr?: string) {
@@ -21,10 +22,10 @@ function issue(session: Parameters<typeof save>[0], qr?: string, retry = false) 
   return response;
 }
 
-async function end(client?: SupabaseClient) {
-  if (client) {
-    try { await client.auth.signOut({ scope: "local" }); } catch { /* Local handle already removed. */ }
-  }
+function busy() {
+  const response = reply("busy", 429);
+  response.headers.set("Retry-After", "60");
+  return response;
 }
 
 export async function POST(request: NextRequest) {
@@ -41,17 +42,26 @@ export async function POST(request: NextRequest) {
     return response;
   }
   if (!configured()) return reply("offline", 503);
+  if (input.action === "check" || input.action === "activity") {
+    const verified = await authorize(id, input.action === "activity");
+    if (!verified) return reply("expired", 401);
+    return NextResponse.json({ state: "active", ...verified }, {
+      headers: { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer" },
+    });
+  }
   let client: SupabaseClient | undefined;
   try {
     if (input.action === "login") {
-      if (!allowLogin()) return reply("busy", 429);
+      if (!allowLogin() || !withinLimit("login:" + input.email.toLowerCase(), 5)) return busy();
       await end(take(id)?.client);
       client = newClient();
       const { data, error } = await client.auth.signInWithPassword({
         email: input.email, password: input.password,
       });
       const token = data.session?.access_token;
-      if (error || !token || !(await permitted(token, "eligibility"))) {
+      const subject = data.session?.user?.id;
+      if (error || !token || !subject || !(await permitted(token, "eligibility"))) {
         await end(client);
         return reply("denied", 403);
       }
@@ -63,7 +73,7 @@ export async function POST(request: NextRequest) {
         await end(client);
         return reply("denied", 403);
       }
-      return issue({ client, token, phase: totp ? "challenge" : "setup",
+      return issue({ client, token, subject, phase: totp ? "challenge" : "setup",
         ...(totp ? { factor: totp.id } : {}), expires: Date.now() + 300_000, attempts: 0 });
     }
 
@@ -86,6 +96,10 @@ export async function POST(request: NextRequest) {
       await end(client);
       return reply("expired", 401);
     }
+    if (!withinLimit("verify:" + pending.subject, 5)) {
+      await end(client);
+      return busy();
+    }
     const { data, error } = await client.auth.mfa.challengeAndVerify({
       factorId: pending.factor, code: input.code,
     });
@@ -98,9 +112,14 @@ export async function POST(request: NextRequest) {
       await end(client);
       return reply("denied", 403);
     }
-    if (!Number.isFinite(data.expires_in) || data.expires_in <= 0) throw new Error("Expiry unavailable");
-    return issue({ client, token: data.access_token, phase: "active", attempts: 0,
-      expires: Date.now() + Math.min(900, data.expires_in) * 1000 });
+    if (pending.expires <= Date.now() || data.user?.id !== pending.subject) {
+      await end(client);
+      return reply("denied", 403);
+    }
+    const tokenUntil = tokenDeadline(data.expires_in,
+      "expires_at" in data && typeof data.expires_at === "number" ? data.expires_at : undefined);
+    return issue({ client, token: data.access_token, subject: pending.subject, phase: "active",
+      attempts: 0, expires: Date.now() + 900_000, tokenUntil });
   } catch {
     await end(client);
     return reply("offline", 503);

@@ -24,6 +24,76 @@ async function send(action: string, fields = {}) {
   return response.json() as Promise<{ state: string; qr?: string }>;
 }
 
+export function SessionNotice() {
+  const [warning, setWarning] = useState("");
+  useEffect(() => {
+    let stopped = false;
+    let running = false;
+    let activity = false;
+    let timer = 0;
+    let deadline = 0;
+    const interact = (event: Event) => {
+      if (event.isTrusted && !document.hidden) activity = true;
+    };
+    const leave = () => {
+      if (!stopped) window.location.replace("/sign-in?reason=session");
+    };
+    async function check() {
+      if (running || stopped) return;
+      running = true;
+      const action = activity && !document.hidden ? "activity" : "check";
+      activity = false;
+      const start = performance.now();
+      try {
+        const response = await fetch("/session", {
+          method: "POST", credentials: "same-origin", redirect: "error", cache: "no-store",
+          headers: { "Content-Type": "application/json", "X-River-Action": "1" },
+          signal: AbortSignal.timeout(18_000), body: JSON.stringify({ action }),
+        });
+        if (stopped) return;
+        if (response.status === 401 || response.status === 403) { leave(); return; }
+        if (!response.ok) throw new Error("Unavailable");
+        const { state, remaining, absolute } = await response.json();
+        if (stopped) return;
+        if (state !== "active" || !Number.isFinite(remaining) || !Number.isFinite(absolute)) {
+          leave();
+          return;
+        }
+        window.clearTimeout(deadline);
+        const left = remaining - (performance.now() - start);
+        if (left <= 0) { leave(); return; }
+        deadline = window.setTimeout(leave, left);
+        setWarning(absolute <= 65_000 ? "Session ending soon. Save your work and sign in again." :
+          left <= 65_000 ? "Session ending soon. Interact with the page to stay signed in." : "");
+        timer = window.setTimeout(check, Math.min(30_000, Math.max(1000, left / 3)));
+      } catch {
+        if (!stopped) leave();
+      } finally {
+        running = false;
+      }
+    }
+    const resume = () => {
+      if (!document.hidden && !running) {
+        window.clearTimeout(timer);
+        void check();
+      }
+    };
+    window.addEventListener("pointerdown", interact);
+    window.addEventListener("keydown", interact);
+    document.addEventListener("visibilitychange", resume);
+    void check();
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+      window.clearTimeout(deadline);
+      window.removeEventListener("pointerdown", interact);
+      window.removeEventListener("keydown", interact);
+      document.removeEventListener("visibilitychange", resume);
+    };
+  }, []);
+  return <p role="status" className="text-sm text-secondary">{warning}</p>;
+}
+
 export function SignOut() {
   useEffect(() => {
     const check = (event: PageTransitionEvent) => {
@@ -55,6 +125,12 @@ export function AccessForm({ ready }: { ready: boolean }) {
   const [shown, setShown] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("reason") === "session") {
+      const timer = window.setTimeout(() => setMessage("Session ended or access could not be verified. Sign in again."), 0);
+      return () => window.clearTimeout(timer);
+    }
+  }, []);
   const [qr, setQr] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const lock = useRef(false);

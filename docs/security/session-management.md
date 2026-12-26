@@ -100,6 +100,42 @@ Evaluate recent authentication requirements for:
 - High-impact financial operations.
 - Exporting sensitive information.
 
+## Local development controls (Phase 2.3B-D)
+
+These provisional values apply only to the loopback admin development server.
+Production login remains disabled. The local process owns all session handles.
+Restarting it clears the session map and rate limits.
+
+- Five minutes idle and fifteen minutes absolute from MFA. Pending MFA lasts
+  five minutes with at most five attempts. Activity cannot extend the hard cap.
+- The dashboard polls every thirty seconds or sooner near expiry. A visible
+  keyboard or pointer action is reported at the next poll. Background polling
+  does not extend idle time. Late activity can miss the idle deadline.
+- The activity signal is advisory. A caller with an authorized cookie can
+  simulate activity. Server deadlines and Spring checks remain authoritative.
+- Each access check requires Spring /me. Registry suspension applies at the
+  next check. An open page can remain visible between checks, or longer
+  when the browser is suspended. Guard every future business request.
+- If the token ends before the hard cap, the server requests renewal in its
+  last minute. Concurrent checks share one renewal per handle. A provider
+  failure, changed subject or failed Spring check ends local access.
+- Logout detaches the local handle before provider sign-out. Provider cleanup
+  is best effort. Local logout does not invalidate a previously issued JWT.
+  A copied bearer can remain valid through token expiry subject to Spring
+  authorization. Do not claim global revocation or production readiness.
+- Rolling minute limits count all requests, including successful logins.
+  Eight password attempts per process, five per normalized email and five
+  TOTP attempts per subject. Shared process limits can impact other admins.
+  Distributed limits, durable audit, recovery and provider revocation
+  verification remain release work.
+
+### Verification to record after execution
+
+Run admin typecheck, lint, unit tests, production build and browser suite.
+Use a development identity for real login, warning, idle expiry, logout and
+hard-cap tests. Never retain QR images, OTPs, cookies or credentials in logs.
+Mocked provider tests cannot establish live renewal or global revocation.
+
 ## Timeout decisions pending
 
 - Access token lifetime.
